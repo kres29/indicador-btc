@@ -51,6 +51,15 @@
     </div>
   </div>
 
+  <div class="card">
+    <details>
+      <summary style="cursor:pointer; font-size:12px; color:var(--muted); letter-spacing:0.04em; font-weight:600;">
+        ¿CÓMO SE CALCULA ESTE SCORE? (METODOLOGÍA Y PESOS)
+      </summary>
+      <div id="metodologia" style="margin-top:12px; display:flex; flex-direction:column; gap:10px;"></div>
+    </details>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbz1Z0mRDLdBE1jpigNf5auxcnYZ_dzp9t32jf3z64HcCRpb1_-R6CKNllBlnp-h0v66/exec";
     let chartInstance = null;
@@ -160,6 +169,25 @@
 
       if (Array.isArray(payload.historial) && payload.historial.length > 0) {
         pintarGrafico(payload.historial, color);
+      }
+
+      if (Array.isArray(payload.config) && payload.config.length > 0) {
+        const totalPesos = payload.config.reduce((acc, c) => acc + Number(c.Peso), 0) || 100;
+        const cont = document.getElementById("metodologia");
+        cont.innerHTML = payload.config.map(c => {
+          const pct = Math.round((Number(c.Peso) / totalPesos) * 100);
+          return `
+            <div style="background:#0f172a80; padding:10px 12px; border-radius:10px;">
+              <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                <span>${c.Nombre}</span>
+                <span style="color:#4ade80;">${pct}%</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px; line-height:1.4;">
+                ${c.Descripcion}
+              </div>
+            </div>
+          `;
+        }).join("");
       }
     }
 
